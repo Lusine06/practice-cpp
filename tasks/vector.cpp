@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include <cstdlib>
+#include <utility>
 
 /// ClassName<type> objectname example Vector<int> v1, Vector<std::string> v2
 template <typename T>
@@ -21,17 +22,26 @@ public:
     }
 
     // (Copy Constructor)
-    Vector(const Vector &other)
-    {
-        size = other.size;
-        capacity = other.capacity;
-        data = new T[capacity];
-        for (size_t i = 0; i < size; i++)
-        {
-            data[i] = other.data[i];
-        }
-    }
+ Vector(const Vector &other)
+{
+    size = other.size;
+    capacity = (other.capacity == 0) ? 1 : other.capacity;
 
+    data = new T[capacity];
+
+    for (size_t i = 0; i < size; i++)
+        data[i] = other.data[i];
+}
+Vector(Vector && other) noexcept
+{
+    data = other.data;
+    size = other.size;
+    capacity = other.capacity;
+
+    other.data = nullptr;
+    other.size = 0;
+    other.capacity = 0;
+}
     ~Vector()
     {
         delete[] data;
@@ -42,7 +52,7 @@ public:
     {
         if (size == capacity)
         {
-            size_t new_cap = capacity * 2;
+            size_t new_cap = (capacity == 0) ? 1 : capacity * 2;
             T *new_data = new T[new_cap];
 
             for (size_t i = 0; i < size; i++)
@@ -123,6 +133,23 @@ public:
 
         return *this;
     }
+Vector &operator=(Vector &&other) noexcept
+{
+    if (this == &other)
+        return *this;
+
+    delete[] data;
+
+    data = other.data;
+    size = other.size;
+    capacity = other.capacity;
+
+    other.data = nullptr;
+    other.size = 0;
+    other.capacity = 0;
+
+    return *this;
+}
 
     //  (+=)
     Vector &operator+=(const Vector &other)
@@ -231,6 +258,19 @@ int main()
     for (size_t i = 0; i < v_str.ret_size(); i++)
         std::cout << v_str[i] << " ";
     std::cout << "\n";
+
+    // Move Constructor
+    Vector<int> v6;
+   v6.push_back(10);
+   v6.push_back(20);
+
+    Vector<int> v7 = std::move(v6);
+
+    // Move Assignment
+    Vector<int> v8;
+    v8 = std::move(v7);
+    for(size_t i = 0;i<v8.ret_size();i++)
+        std::cout<<v8[i]<<" ";
 
     return 0;
 }
