@@ -1,6 +1,7 @@
 // doubly linked list (pop/push/insert/erase)
 
 #include <iostream>
+#include <utility>
 
 template <typename T>
 class List
@@ -21,6 +22,60 @@ private:
 
 public:
     List() : head(nullptr), tail(nullptr) {}
+
+    List(List &&other) noexcept
+    {
+        head = other.head;
+        tail = other.tail;
+
+        other.head = nullptr;
+        other.tail = nullptr;
+    }
+
+    List &operator=(List &&other) noexcept
+    {
+        if (this == &other)
+            return *this;
+
+        clear();
+
+        head = other.head;
+        tail = other.tail;
+
+        other.head = nullptr;
+        other.tail = nullptr;
+
+        return *this;
+    }
+
+    List(const List &other) : head(nullptr), tail(nullptr)
+    {
+        Node *curr = other.head;
+
+        while (curr != nullptr)
+        {
+            push_back(curr->data);
+            curr = curr->next;
+        }
+    }
+    
+    List &operator=(const List &other)
+    {
+        if (this == &other)
+            return *this;
+
+        clear();
+
+        Node *curr = other.head;
+
+        while (curr != nullptr)
+        {
+            push_back(curr->data);
+            curr = curr->next;
+        }
+
+        return *this;
+    }
 
     ~List()
     {
@@ -202,11 +257,10 @@ int main()
     myList.print();
 
     myList.erase(0);
-    myList.erase(15);  
+    myList.erase(15);
 
     std::cout << "List elements (after erase):\n";
     myList.print();
-
 
     // empty list test
 
@@ -217,6 +271,19 @@ int main()
     emptyList.pop_back();
     emptyList.erase(0);
     std::cout << "No crash\n";
+
+    List<int> list1;
+
+    list1.push_back(10);
+    list1.push_back(20);
+    list1.push_back(30);
+
+    // Move Constructor
+    List<int> list2 = std::move(list1);
+
+    // Move Assignment
+    List<int> list3;
+    list3 = std::move(list2);
 
     return 0;
 }
