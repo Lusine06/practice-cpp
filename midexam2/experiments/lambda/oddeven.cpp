@@ -1,79 +1,74 @@
-
-/// odds-> ascending, even-> descending
 #include <iostream>
 #include <vector>
-#include <functional>
+#include <iterator>
 
-template <typename Compare>
-void merge(std::vector<int> &A, int p, int q, int r, Compare compare)
+template <typename It, typename Compare>
+void merge(It first, It mid, It last, Compare compare)
 {
-    int n1 = q - p + 1;
-    int n2 = r - q;
+    std::vector<int> L(first, mid);
+    std::vector<int> R(mid, last);
+    
+    size_t i = 0, j = 0;
+    It k = first;
 
-    std::vector<int> L(n1);
-    std::vector<int> R(n2);
-
-    for (int i = 0; i < n1; i++)
-        L[i] = A[p + i];
-
-    for (int j = 0; j < n2; j++)
-        R[j] = A[q + j + 1];
-
-    int i = 0, j = 0, k = p;
-
-    while (i < n1 && j < n2)
+    while (i < L.size() && j < R.size())
     {
-        if (compare(L[i], R[j]))
-            A[k++] = L[i++];
+        if (compare(L[i], R[j])) 
+            *k++ = L[i++];
         else
-            A[k++] = R[j++];
+            *k++ = R[j++];
     }
-
-    while (i < n1)
-        A[k++] = L[i++];
-
-    while (j < n2)
-        A[k++] = R[j++];
+    while (i < L.size())
+        *k++ = L[i++];
+    while (j < R.size())
+        *k++ = R[j++];
 }
 
-template <typename Compare = std::less<int>>
-void mergeSort(
-    std::vector<int> &A,
-    int p,
-    int r,
-    Compare compare = Compare{})
+template <typename It, typename Compare>
+void mergeSort(It first, It last, Compare compare)
 {
-    if (p < r)
-    {
-        int q = p + (r - p) / 2;
+    if (last - first < 2)
+        return;
 
-        mergeSort(A, p, q, compare);
-        mergeSort(A, q + 1, r, compare);
+    It mid = first + (last - first) / 2;
 
-        merge(A, p, q, r, compare);
-    }
+    mergeSort(first, mid, compare);
+    mergeSort(mid, last, compare);
+    merge(first, mid, last, compare);
 }
 
 int main()
 {
-    std::vector<int> A = {5, 2, 4, 8, 3, 11, 9, 1, 7};
+    std::vector<int> A = {5,13,21, 2, 4, 8, 3, 11, 9, 1, 7};
+    int count = 0; 
 
-    mergeSort(A, 0, A.size() - 1,
-              [](int a, int b)
-              {
-                  if (a % 2 != b % 2)
-                      return a % 2 != 0;
+    auto mid = A.begin() + A.size() / 2;
 
-                  if (a % 2 != 0)
-                      return a < b;
+    auto firstHalf = [&count](int a, int b)
+    {
+        ++count;
+        bool aOdd = (a % 2 != 0);
+        bool bOdd = (b % 2 != 0);
 
-                  return a > b;
-              });
+        if (aOdd != bOdd)
+            return aOdd; 
+        if (aOdd)
+            return a < b; 
+        return a > b;     
+    };
 
-    /// mergeSort(A, 0, A.size() - 1);
+    auto secondHalf = [&count](int a, int b)
+    {
+        ++count;
+        return a > b;
+    };
+
+    mergeSort(A.begin(), mid, firstHalf);
+    mergeSort(mid, A.end(), secondHalf);
 
     for (int x : A)
         std::cout << x << " ";
+    std::cout << "\nLambda calls = " << count << "\n";
 
     return 0;
 }
