@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <string>
 #include <cstdlib>
@@ -14,6 +13,72 @@ private:
     size_t capacity;
 
 public:
+    class iterator
+    {
+    private:
+        T *ptr;
+
+    public:
+        using iterator_category = std::random_access_iterator_tag;
+        using value_type = T;
+        using difference_type = std::ptrdiff_t;
+        using pointer = T *;
+        using reference = T &;
+
+        iterator(T *p = nullptr) : ptr(p) {}
+
+        reference operator*() const { return *ptr; }
+        pointer operator->() const { return ptr; }
+        reference operator[](difference_type n) const { return ptr[n]; }
+
+        iterator &operator++()
+        {
+            ++ptr;
+            return *this;
+        }
+        iterator operator++(int)
+        {
+            iterator tmp = *this;
+            ++ptr;
+            return tmp;
+        }
+        iterator &operator--()
+        {
+            --ptr;
+            return *this;
+        }
+        iterator operator--(int)
+        {
+            iterator tmp = *this;
+            --ptr;
+            return tmp;
+        }
+
+        iterator &operator+=(difference_type n)
+        {
+            ptr += n;
+            return *this;
+        }
+        iterator &operator-=(difference_type n)
+        {
+            ptr -= n;
+            return *this;
+        }
+        iterator operator+(difference_type n) const { return iterator(ptr + n); }
+        iterator operator-(difference_type n) const { return iterator(ptr - n); }
+        difference_type operator-(const iterator &o) const { return ptr - o.ptr; }
+
+        bool operator==(const iterator &o) const { return ptr == o.ptr; }
+        bool operator!=(const iterator &o) const { return ptr != o.ptr; }
+        bool operator<(const iterator &o) const { return ptr < o.ptr; }
+        bool operator>(const iterator &o) const { return ptr > o.ptr; }
+        bool operator<=(const iterator &o) const { return ptr <= o.ptr; }
+        bool operator>=(const iterator &o) const { return ptr >= o.ptr; }
+    };
+
+    iterator begin() { return iterator(data); }
+    iterator end() { return iterator(data + size); }
+
     Vector()
     {
         size = 0;
@@ -22,26 +87,27 @@ public:
     }
 
     // (Copy Constructor)
- Vector(const Vector &other)
-{
-    size = other.size;
-    capacity = (other.capacity == 0) ? 1 : other.capacity;
+    Vector(const Vector &other)
+    {
+        size = other.size;
+        capacity = (other.capacity == 0) ? 1 : other.capacity;
 
-    data = new T[capacity];
+        data = new T[capacity];
 
-    for (size_t i = 0; i < size; i++)
-        data[i] = other.data[i];
-}
-Vector(Vector && other) noexcept
-{
-    data = other.data;
-    size = other.size;
-    capacity = other.capacity;
+        for (size_t i = 0; i < size; i++)
+            data[i] = other.data[i];
+    }
 
-    other.data = nullptr;
-    other.size = 0;
-    other.capacity = 0;
-}
+    Vector(Vector &&other) noexcept
+    {
+        data = other.data;
+        size = other.size;
+        capacity = other.capacity;
+
+        other.data = nullptr;
+        other.size = 0;
+        other.capacity = 0;
+    }
     ~Vector()
     {
         delete[] data;
@@ -133,23 +199,23 @@ Vector(Vector && other) noexcept
 
         return *this;
     }
-Vector &operator=(Vector &&other) noexcept
-{
-    if (this == &other)
+    Vector &operator=(Vector &&other) noexcept
+    {
+        if (this == &other)
+            return *this;
+
+        delete[] data;
+
+        data = other.data;
+        size = other.size;
+        capacity = other.capacity;
+
+        other.data = nullptr;
+        other.size = 0;
+        other.capacity = 0;
+
         return *this;
-
-    delete[] data;
-
-    data = other.data;
-    size = other.size;
-    capacity = other.capacity;
-
-    other.data = nullptr;
-    other.size = 0;
-    other.capacity = 0;
-
-    return *this;
-}
+    }
 
     //  (+=)
     Vector &operator+=(const Vector &other)
@@ -217,7 +283,7 @@ int main()
         std::cout << "v1 and v2 are NOT equal (!=)\n";
 
     Vector<int> v5;
-    
+
     v5 = v1;
 
     std::cout << "v5 elements: ";
@@ -251,7 +317,6 @@ int main()
     v_str.push_back("C++");
     v_str.push_back("Task");
 
-
     v_str.pop_back();
 
     std::cout << "v_str elements: ";
@@ -261,16 +326,21 @@ int main()
 
     // Move Constructor
     Vector<int> v6;
-   v6.push_back(10);
-   v6.push_back(20);
+    v6.push_back(10);
+    v6.push_back(20);
 
     Vector<int> v7 = std::move(v6);
 
     // Move Assignment
     Vector<int> v8;
     v8 = std::move(v7);
-    for(size_t i = 0;i<v8.ret_size();i++)
-        std::cout<<v8[i]<<" ";
+    for (size_t i = 0; i < v8.ret_size(); i++)
+        std::cout << v8[i] << " ";
 
+    for (Vector<int>::iterator it = v1.begin(); it != v1.end(); ++it)
+        std::cout << *it << " ";
+
+    for (int x : v1) 
+        std::cout << x << " ";
     return 0;
 }
